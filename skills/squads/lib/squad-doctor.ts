@@ -105,10 +105,58 @@ function loadManifest(squadDir: string): any {
   catch { return {}; }
 }
 
+export function checkReferences(squadDir: string): Finding[] {
+  const { validateAll } = require("./capability-validator.js");
+
+  try {
+    const result = validateAll(squadDir);
+    const errors: string[] = result?.errors ?? [];
+
+    return errors
+      .filter(
+        (err) =>
+          err.includes("does not resolve on disk") ||
+          err.includes("file not found")
+      )
+      .map((err) => {
+        const where = err.includes(": ") ? err.split(": ")[0] : err;
+        return {
+          severity: "error",
+          code: "broken-reference",
+          where,
+          problem: err,
+          why:
+            "Uma referência quebrada torna a capability irrotável: o harness tentaria despachar para um arquivo que não existe, mas o squad passaria como saudável.",
+          fix:
+            "Crie o arquivo faltante no subdiretório correto (agents/, tasks/ ou workflows/) ou corrija o caminho declarado no squad.yaml.",
+          autofixable: false,
+        };
+      });
+  } catch (err: any) {
+    // O doctor nunca derruba o comando por causa de um validador quebrado — mas
+    // também não pode ficar calado: silêncio aqui recria o falso verde que esta
+    // checagem existe para eliminar.
+    return [{
+      severity: "warn",
+      code: "reference-check-failed",
+      where: "capability-validator",
+      problem: `a checagem de referências não pôde rodar: ${err?.message ?? err}`,
+      why: "sem ela, um squad com referência quebrada seria reportado como limpo",
+      fix: "rode `nrv validate-squad <slug>` para ver o erro do validador e conserte-o antes de confiar neste relatório",
+      autofixable: false,
+    }];
+  }
+}
+
 export function collectFindings(squadDir: string): Finding[] {
   const manifest = loadManifest(squadDir);
-  return [...checkFidelity(squadDir, manifest), ...checkPortability(squadDir)];
+  return [
+    ...checkReferences(squadDir),
+    ...checkFidelity(squadDir, manifest),
+    ...checkPortability(squadDir),
+  ];
 }
+
 
 export function writeDoctorReport(squadDir: string, findings: Finding[], stampISO: string): string {
   const slug = path.basename(squadDir);

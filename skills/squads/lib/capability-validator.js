@@ -302,17 +302,72 @@ function validateAll(squadDir) {
   checkBucket('tasks', 'tasks');
   checkBucket('workflows', 'workflows');
 
-  // Capability invoke refs must point to existing files when possible.
+  const resolveRef = (ref, type) => {
+    const subdirs = { agent: 'agents', task: 'tasks', workflow: 'workflows' };
+    const extensions = { workflow: ['.yaml', '.yml'], agent: ['.md'], task: ['.md'] };
+    const subdir = subdirs[type] || '';
+    const exts = extensions[type] || [];
+    const candidates = [];
+
+    if (ref.includes('/')) {
+      candidates.push(path.join(squadDir, ref));
+      exts.forEach((ext) => candidates.push(path.join(squadDir, ref + ext)));
+    } else {
+      candidates.push(path.join(squadDir, subdir, ref));
+      exts.forEach((ext) => candidates.push(path.join(squadDir, subdir, ref + ext)));
+    }
+
+    // Containment + file check: a ref must stay inside the squad dir, and must
+    // land on a real file — a directory named review.yaml would otherwise pass.
+    const root = path.resolve(squadDir);
+    for (const candidate of candidates) {
+      const abs = path.resolve(candidate);
+      if (abs !== root && !abs.startsWith(root + path.sep)) continue;
+      try { if (fs.statSync(abs).isFile()) return abs; } catch { /* absent */ }
+    }
+    return null;
+  };
+
+  // Validate capability invoke refs for all known types.
   if (Array.isArray(manifest.capabilities)) {
     manifest.capabilities.forEach((cap, idx) => {
       if (!cap || !cap.invoke || typeof cap.invoke.ref !== 'string') return;
       const ref = cap.invoke.ref;
-      // Allow external references or skip if it's a bare agent name.
-      const candidate = path.join(squadDir, ref);
-      if (!fs.existsSync(candidate) && cap.invoke.type !== 'agent') {
-        result.warnings.push(
-          `capabilities[${idx}].invoke.ref does not resolve on disk: ${ref}`
-        );
+      if (!resolveRef(ref, cap.invoke.type)) {
+        result.errors.push(`capabilities[${idx}].invoke.ref does not resolve on disk: ${ref}`);
+      }
+    });
+  }
+
+  // Validate workflow steps reference real tasks and agents.
+  if (Array.isArray(manifest.components?.workflows)) {
+    manifest.components.workflows.forEach((file) => {
+      const wfPath = resolveRef(file, 'workflow');
+      if (!wfPath) return;
+
+      try {
+        const content = fs.readFileSync(wfPath, 'utf8');
+        let doc;
+        try {
+          doc = YAML.parse(content);
+        } catch (err) {
+          result.errors.push(`workflows/${file}: YAML inválido: ${err.message}`);
+          return;
+        }
+
+        if (Array.isArray(doc?.steps)) {
+          doc.steps.forEach((step, i) => {
+            if (!step || typeof step !== 'object') return;
+            if (typeof step.task === 'string' && !resolveRef(step.task, 'task')) {
+              result.errors.push(`${file} step[${i}].task does not resolve on disk: ${step.task}`);
+            }
+            if (typeof step.agent === 'string' && !resolveRef(step.agent, 'agent')) {
+              result.errors.push(`${file} step[${i}].agent does not resolve on disk: ${step.agent}`);
+            }
+          });
+        }
+      } catch (err) {
+        result.errors.push(`workflows/${file}: ${err.message}`);
       }
     });
   }
