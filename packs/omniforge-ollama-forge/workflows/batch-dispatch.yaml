@@ -1,0 +1,6 @@
+workflow:
+  id: batch-dispatch
+  name: Ollama Batch Dispatch
+  type: parallel
+  sequence:
+    - { id: batch, agent: ollama-maestro, task: batch-dispatch.md, phase: implementation }

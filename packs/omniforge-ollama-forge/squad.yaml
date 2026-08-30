@@ -1,0 +1,126 @@
+name: omniforge-ollama-forge
+version: "1.0.0"
+protocol: "5.0"
+description: |
+  Squad workers 100% Ollama Cloud (claude-ollama). Maestro Nirvana despacha aqui para
+  código, agentic, texto, visão e audit — zero quota Anthropic nos workers.
+  Cascatas em ~/.config/claude-ollama/models.env.
+author: omniforge
+license: SUL-1.0
+slashPrefix: oof
+tags: [ollama, ai_engineering, software_engineering, automation]
+
+capabilities:
+  - id: engineering.code.ollama_generate
+    description: Gera ou refatora código via CASCADE_CODE (kimi-k2.7-code primário). Saída validável, sem secrets.
+    domains: [software_engineering, ai_engineering]
+    invoke: { type: workflow, ref: workflows/code-generate.yaml }
+    examples:
+      - "Gera o módulo de autenticação via Ollama"
+      - "Refatora este arquivo usando kimi-k2.7-code"
+      - "Implementa parser JSON em TypeScript com Ollama Cloud"
+    outputs:
+      - { name: generated_code, type: markdown, description: Código + modelo usado + tempo }
+    score_boost: 1.3
+    model_hint: sonnet
+
+  - id: engineering.agent.ollama_execute
+    description: Tarefas agentic multi-step via CASCADE_AGENT (kimi-k2.6, glm-5.3). Planejamento + execução.
+    domains: [ai_engineering, automation]
+    invoke: { type: workflow, ref: workflows/agent-execute.yaml }
+    examples:
+      - "Executa plano de migração via Ollama agentic"
+      - "Analisa e propõe arquitetura com kimi-k2.6"
+    outputs:
+      - { name: agent_report, type: markdown, description: Plano + ações + resultado }
+    model_hint: sonnet
+
+  - id: knowledge.text.ollama_summarize
+    description: Resumos, relatórios e documentação via CASCADE_TEXT (glm-5.3).
+    domains: [knowledge_management, content]
+    invoke: { type: task, ref: tasks/summarize-text.md, agent: agents/ollama-scribe.md }
+    examples:
+      - "Resume logs de produção em relatório executivo"
+      - "Gera ADR em markdown via Ollama"
+    outputs:
+      - { name: text_deliverable, type: markdown, description: Texto final }
+    model_hint: sonnet
+
+  - id: knowledge.reason.ollama_audit
+    description: Raciocínio profundo e audit de outputs via deepseek-v4-pro (AUDIT_OLLAMA_MODEL).
+    domains: [analytics, qa]
+    invoke: { type: task, ref: tasks/audit-output.md, agent: agents/ollama-reasoner.md }
+    examples:
+      - "Audita código gerado por Ollama antes do merge"
+      - "Reasoning sobre trade-offs de arquitetura"
+    outputs:
+      - { name: audit_verdict, type: markdown, description: Veredito + findings }
+    model_hint: sonnet
+
+  - id: media.vision.ollama_ocr
+    description: OCR, screenshots, diagramas via CASCADE_VISION (qwen3.5:397b).
+    domains: [media, document_processing]
+    invoke: { type: workflow, ref: workflows/vision-ocr.yaml }
+    examples:
+      - "Extrai texto deste screenshot de dashboard"
+      - "OCR de nota fiscal em imagem"
+    outputs:
+      - { name: ocr_result, type: markdown, description: Texto extraído + confiança }
+    model_hint: sonnet
+
+  - id: orchestration.ollama.batch_dispatch
+    description: Despacha N tarefas em paralelo via multi_agent_dispatch.py (workers Ollama).
+    domains: [multi_agent_orchestration, automation]
+    invoke: { type: workflow, ref: workflows/batch-dispatch.yaml }
+    examples:
+      - "Gera 5 arquivos em paralelo via Ollama"
+      - "Batch refactor de módulos com dispatch paralelo"
+    outputs:
+      - { name: batch_receipt, type: json, description: Summary por task }
+    model_hint: sonnet
+
+components:
+  agents:
+    - agents/ollama-maestro.md
+    - agents/ollama-coder.md
+    - agents/ollama-agent.md
+    - agents/ollama-scribe.md
+    - agents/ollama-reasoner.md
+    - agents/ollama-vision.md
+  tasks:
+    - tasks/generate-code.md
+    - tasks/agent-plan.md
+    - tasks/summarize-text.md
+    - tasks/audit-output.md
+    - tasks/vision-ocr.md
+    - tasks/batch-dispatch.md
+  workflows:
+    - workflows/code-generate.yaml
+    - workflows/agent-execute.yaml
+    - workflows/vision-ocr.yaml
+    - workflows/batch-dispatch.yaml
+
+runtime_requirements:
+  minimum: [{ runtime: claude-code, version: ">=1.0.0" }]
+  compatible: [{ runtime: ollama, version: ">=1.0.0" }, { runtime: codex, version: ">=0.20.0" }]
+
+ollama_config:
+  models_env: ~/.config/claude-ollama/models.env
+  dispatch_script: ~/.claude/hooks/multi_agent_dispatch.py
+  cascades:
+    code: CASCADE_CODE
+    agent: CASCADE_AGENT
+    text: CASCADE_TEXT
+    vision: CASCADE_VISION
+    audit: AUDIT_OLLAMA_MODEL
+  forbidden_models: [glm-5.3-flash]
+  capability_models:
+    engineering.code.ollama_generate: kimi-k2.7-code
+    engineering.agent.ollama_execute: kimi-k2.6
+    knowledge.text.ollama_summarize: glm-5.3
+    knowledge.reason.ollama_audit: deepseek-v4-pro
+    media.vision.ollama_ocr: "qwen3.5:397b"
+    orchestration.ollama.batch_dispatch: kimi-k2.7-code
+
+output:
+  base_dir: default

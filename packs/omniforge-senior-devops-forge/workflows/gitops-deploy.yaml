@@ -1,0 +1,83 @@
+workflow:
+  id: gitops-deploy
+  name: GitOps Stack Deploy
+  version: "1.0.0"
+  description: Compose → Portainer deploy → Cloudflare DNS → SSL verify
+  type: pipeline
+
+triggers:
+  - command: "*osf deploy"
+  - capability: devops.stack.gitops_deploy
+
+config:
+  timeout_minutes: 45
+  max_retries: 2
+  execution_mode: interactive
+
+sequence:
+  - id: plan
+    name: Plan Deploy
+    agent: forge-tech-lead
+    task: plan-delivery.md
+    phase: planning
+    inputs:
+      brief: "$trigger.brief"
+    on_success: continue
+
+  - id: security-preflight
+    name: Security Preflight
+    agent: security-sre
+    task: harden-security.md
+    phase: verification
+    depends_on: [plan]
+    on_success: continue
+    on_failure: halt
+
+  - id: deploy-stack
+    name: Deploy Stack
+    agent: portainer-stack-architect
+    task: deploy-gitops-stack.md
+    phase: deployment
+    depends_on: [security-preflight]
+    on_success: continue
+    on_failure: retry
+
+  - id: configure-dns
+    name: Configure Cloudflare DNS
+    agent: cloudflare-edge-engineer
+    task: configure-cloudflare-edge.md
+    phase: deployment
+    depends_on: [deploy-stack]
+    on_success: continue
+    on_failure: escalate
+
+  - id: health-verify
+    name: Stack Health Check
+    agent: stack-health-sentinel
+    task: audit-stack-health.md
+    phase: verification
+    depends_on: [configure-dns]
+    on_success: continue
+
+  - id: handoff
+    name: Deploy Handoff
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [health-verify]
+    on_success: complete
+
+gates:
+  - after: deploy-stack
+    type: automated
+    criteria:
+      stack_running: true
+  - after: configure-dns
+    type: automated
+    criteria:
+      dns_resolves: true
+
+success_indicators:
+  - deploy_receipt exists
+  - dns_receipt exists
+  - health_matrix has zero CRITICAL

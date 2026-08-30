@@ -1,0 +1,6 @@
+workflow:
+  id: vision-ocr
+  name: Ollama Vision OCR
+  type: pipeline
+  sequence:
+    - { id: ocr, agent: ollama-vision, task: vision-ocr.md, phase: implementation }

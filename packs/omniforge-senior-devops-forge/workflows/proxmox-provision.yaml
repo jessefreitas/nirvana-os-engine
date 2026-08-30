@@ -1,0 +1,58 @@
+workflow:
+  id: proxmox-provision
+  name: Proxmox VM Provision
+  version: "1.0.0"
+  description: VM sizing → provision → harden → Docker agent → handoff
+  type: pipeline
+
+triggers:
+  - command: "*osf vm"
+  - capability: infrastructure.proxmox.provision_vm
+
+config:
+  timeout_minutes: 60
+  max_retries: 1
+  execution_mode: interactive
+
+sequence:
+  - id: plan
+    name: Plan VM
+    agent: forge-tech-lead
+    task: plan-delivery.md
+    phase: planning
+    on_success: continue
+
+  - id: provision
+    name: Provision VM
+    agent: proxmox-infra-engineer
+    task: provision-proxmox-vm.md
+    phase: implementation
+    depends_on: [plan]
+    on_success: continue
+    on_failure: halt
+
+  - id: harden
+    name: Security Hardening
+    agent: security-sre
+    task: harden-security.md
+    phase: verification
+    depends_on: [provision]
+    on_success: continue
+
+  - id: handoff
+    name: VM Handoff
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [harden]
+    on_success: complete
+
+gates:
+  - after: provision
+    type: automated
+    criteria:
+      ssh_probe_ok: true
+
+success_indicators:
+  - vm_spec.json complete
+  - zero critical security findings

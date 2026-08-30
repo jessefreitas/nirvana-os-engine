@@ -1,0 +1,46 @@
+workflow:
+  id: health-audit
+  name: Stack Health Audit
+  version: "1.0.0"
+  description: Read-only 9-layer production health audit
+  type: pipeline
+
+triggers:
+  - command: "*osf health"
+  - capability: observability.stack.health_audit
+
+config:
+  timeout_minutes: 15
+  max_retries: 1
+  execution_mode: yolo
+
+sequence:
+  - id: audit
+    name: 9-Layer Health Audit
+    agent: stack-health-sentinel
+    task: audit-stack-health.md
+    phase: verification
+    on_success: continue
+    on_failure: halt
+
+  - id: handoff
+    name: Health Report
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [audit]
+    on_success: complete
+
+gates:
+  - after: audit
+    type: automated
+    criteria:
+      ssh_probe_executed: true
+
+success_indicators:
+  - health_matrix.md exists
+  - zero modifications to production
+
+error_handlers:
+  - error: ssh_failed
+    action: halt

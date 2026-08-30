@@ -1,0 +1,69 @@
+workflow:
+  id: performance-optimize
+  name: Performance Optimization
+  version: "1.0.0"
+  description: Baseline → profile → fix → verify
+  type: pipeline
+
+triggers:
+  - command: "*osf perf"
+  - capability: engineering.performance.optimize
+
+config:
+  timeout_minutes: 60
+  max_retries: 2
+  execution_mode: interactive
+
+sequence:
+  - id: baseline
+    name: Measure Baseline
+    agent: performance-hunter
+    task: optimize-performance.md
+    phase: planning
+    inputs:
+      mode: baseline_only
+    on_success: continue
+
+  - id: implement-fixes
+    name: Implement Fixes
+    agent: fullstack-senior-dev
+    task: implement-feature.md
+    phase: implementation
+    depends_on: [baseline]
+    on_success: continue
+    on_failure: retry
+
+  - id: verify
+    name: Verify Performance
+    agent: performance-hunter
+    task: optimize-performance.md
+    phase: verification
+    depends_on: [implement-fixes]
+    inputs:
+      mode: post_fix
+    on_success: continue
+
+  - id: qa
+    name: Regression Gates
+    agent: zero-bug-qa-architect
+    task: run-quality-gates.md
+    phase: verification
+    depends_on: [verify]
+    on_success: continue
+
+  - id: handoff
+    name: Performance Handoff
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [qa]
+    on_success: complete
+
+gates:
+  - after: verify
+    type: quality
+    criteria:
+      slo_met_or_plan_documented: true
+
+success_indicators:
+  - performance_report.md with before/after metrics

@@ -1,0 +1,58 @@
+workflow:
+  id: zero-bug-audit
+  name: Zero-Bug Quality Audit
+  version: "1.0.0"
+  description: 7 gates OmniForge + code review + security scan
+  type: pipeline
+
+triggers:
+  - command: "*osf audit"
+  - capability: quality.code.full_audit
+
+config:
+  timeout_minutes: 30
+  max_retries: 1
+  execution_mode: yolo
+
+sequence:
+  - id: qa-gates
+    name: Run 7 Quality Gates
+    agent: zero-bug-qa-architect
+    task: run-quality-gates.md
+    phase: verification
+    on_success: continue
+    on_failure: continue
+
+  - id: security
+    name: Security Scan
+    agent: security-sre
+    task: harden-security.md
+    phase: verification
+    depends_on: [qa-gates]
+    on_success: continue
+
+  - id: performance-spot
+    name: Performance Spot Check
+    agent: performance-hunter
+    task: optimize-performance.md
+    phase: verification
+    depends_on: [qa-gates]
+    on_success: continue
+
+  - id: handoff
+    name: Audit Report
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [security, performance-spot]
+    on_success: complete
+
+gates:
+  - after: qa-gates
+    type: quality
+    criteria:
+      report_all_gates: true
+
+success_indicators:
+  - audit_report.md exists
+  - qa_verdict.json exists

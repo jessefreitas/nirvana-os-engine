@@ -1,0 +1,100 @@
+workflow:
+  id: full-delivery
+  name: Full Zero-Bug Delivery Pipeline
+  version: "1.0.0"
+  description: Brief → plan → implement → QA gates → security → deploy → handoff
+  type: dag
+
+triggers:
+  - command: "*osf deliver"
+  - capability: engineering.feature.zero_bug_delivery
+
+config:
+  timeout_minutes: 120
+  max_retries: 2
+  execution_mode: interactive
+
+sequence:
+  - id: plan
+    name: Plan Delivery
+    agent: forge-tech-lead
+    task: plan-delivery.md
+    phase: planning
+    inputs:
+      brief: "$trigger.brief"
+    outputs:
+      plan: plan.json
+    on_success: continue
+    on_failure: halt
+
+  - id: implement
+    name: Implement Feature
+    agent: fullstack-senior-dev
+    task: implement-feature.md
+    phase: implementation
+    depends_on: [plan]
+    inputs:
+      plan: "$steps.plan.plan"
+    on_success: continue
+    on_failure: retry
+
+  - id: qa-gates
+    name: Run Quality Gates
+    agent: zero-bug-qa-architect
+    task: run-quality-gates.md
+    phase: verification
+    depends_on: [implement]
+    on_success: continue
+    on_failure: halt
+
+  - id: security-check
+    name: Security Hardening Check
+    agent: security-sre
+    task: harden-security.md
+    phase: verification
+    depends_on: [qa-gates]
+    on_success: continue
+    on_failure: halt
+
+  - id: deploy
+    name: GitOps Deploy
+    agent: portainer-stack-architect
+    task: deploy-gitops-stack.md
+    phase: deployment
+    depends_on: [security-check]
+    on_success: continue
+    on_failure: escalate
+
+  - id: handoff
+    name: Synthesize Handoff
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [deploy]
+    on_success: complete
+    on_failure: escalate
+
+gates:
+  - after: qa-gates
+    type: quality
+    criteria:
+      min_gates_passed: 7
+  - after: security-check
+    type: automated
+    criteria:
+      zero_critical_findings: true
+  - after: deploy
+    type: automated
+    criteria:
+      health_endpoint_200: true
+
+success_indicators:
+  - qa_verdict.passed == true
+  - deploy_receipt.ssl_valid == true
+  - HANDOFF.json exists
+
+error_handlers:
+  - error: gate_failed
+    action: halt
+  - error: deploy_failed
+    action: escalate

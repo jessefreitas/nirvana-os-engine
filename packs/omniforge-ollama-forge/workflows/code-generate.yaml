@@ -1,0 +1,7 @@
+workflow:
+  id: code-generate
+  name: Ollama Code Generate
+  type: pipeline
+  sequence:
+    - { id: gen, agent: ollama-coder, task: generate-code.md, phase: implementation }
+    - { id: audit, agent: ollama-reasoner, task: audit-output.md, phase: verification, depends_on: [gen] }

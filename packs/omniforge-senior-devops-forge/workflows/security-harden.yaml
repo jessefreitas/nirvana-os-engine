@@ -1,0 +1,48 @@
+workflow:
+  id: security-harden
+  name: Security Hardening
+  version: "1.0.0"
+  description: Pentest layers + gitleaks + semgrep + Traefik headers
+  type: pipeline
+
+triggers:
+  - command: "*osf secure"
+  - capability: security.infra.harden_stack
+
+config:
+  timeout_minutes: 30
+  max_retries: 1
+  execution_mode: interactive
+
+sequence:
+  - id: scan
+    name: Security Scan
+    agent: security-sre
+    task: harden-security.md
+    phase: verification
+    on_success: continue
+
+  - id: qa-verify
+    name: Verify Gates Clean
+    agent: zero-bug-qa-architect
+    task: run-quality-gates.md
+    phase: verification
+    depends_on: [scan]
+    on_success: continue
+
+  - id: handoff
+    name: Security Report
+    agent: forge-tech-lead
+    task: synthesize-handoff.md
+    phase: handoff
+    depends_on: [qa-verify]
+    on_success: complete
+
+gates:
+  - after: scan
+    type: quality
+    criteria:
+      zero_critical: true
+
+success_indicators:
+  - security_report.md with remediation plan

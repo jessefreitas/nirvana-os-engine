@@ -25,8 +25,9 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { randomUUID } from "node:crypto";
 import { resolveSystemModel } from "../../_shared/lib/system-model.ts";
+import { dispatchOllama, ollamaAvailable, inferOllamaType, type OllamaTaskType } from "./ollama-dispatch.ts";
 
-export type Runtime = "claude-code" | "codex" | "gemini-cli" | "antigravity-cli" | "kimi-cli" | "grok-cli";
+export type Runtime = "claude-code" | "codex" | "gemini-cli" | "antigravity-cli" | "kimi-cli" | "grok-cli" | "ollama";
 
 export interface RunHeadlessOpts {
   runtime: Runtime;
@@ -489,6 +490,23 @@ function runGrok(opts: RunHeadlessOpts): RunHeadlessResult {
   };
 }
 
+
+function runOllama(opts: RunHeadlessOpts): RunHeadlessResult {
+  const otype = (process.env.NIRVANA_OLLAMA_TYPE as OllamaTaskType | undefined)
+    ?? inferOllamaType(opts.model);
+  const r = dispatchOllama({
+    prompt: opts.appendSystemPrompt ? `${opts.appendSystemPrompt}\n\n${opts.prompt}` : opts.prompt,
+    type: otype,
+    model: opts.model ?? undefined,
+    timeoutMs: opts.timeoutMs,
+  });
+  return {
+    ok: r.ok, runtime: "ollama", sessionId: null, result: r.output,
+    costUsd: 0, exitCode: r.exitCode, stderr: r.stderr, durationMs: r.durationMs,
+    error: r.ok ? undefined : (r.stderr || "ollama dispatch failed"),
+  };
+}
+
 export function runHeadless(opts: RunHeadlessOpts): RunHeadlessResult {
   switch (opts.runtime) {
     case "claude-code":
@@ -503,11 +521,13 @@ export function runHeadless(opts: RunHeadlessOpts): RunHeadlessResult {
       return runKimi(opts);
     case "grok-cli":
       return runGrok(opts);
+    case "ollama":
+      return runOllama(opts);
     default:
       return {
         ok: false, runtime: opts.runtime, sessionId: null, result: "", costUsd: null,
         exitCode: 2, stderr: "", durationMs: 0,
-        error: `unknown runtime '${opts.runtime}'. Use claude-code | codex | gemini-cli | antigravity-cli | kimi-cli | grok-cli.`,
+        error: `unknown runtime '${opts.runtime}'. Use claude-code | codex | gemini-cli | antigravity-cli | kimi-cli | grok-cli | ollama.`,
       };
   }
 }
@@ -520,7 +540,9 @@ export function runtimeAvailable(runtime: Runtime): boolean {
     : runtime === "antigravity-cli" ? "agy"
     : runtime === "kimi-cli" ? "kimi"
     : runtime === "grok-cli" ? "grok"
+    : runtime === "ollama" ? "python3"
     : "gemini";
+  if (runtime === "ollama") return ollamaAvailable();
   const probe = process.platform === "win32" ? "where" : "which";
   const r = spawnSync(probe, [bin], { encoding: "utf8" });
   return r.status === 0;

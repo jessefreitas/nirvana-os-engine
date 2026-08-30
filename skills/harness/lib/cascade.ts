@@ -52,7 +52,7 @@ export interface CascadeEntry {
   budgetUsd: number | null;
 }
 
-const VALID_RUNTIMES: ReadonlyArray<Runtime> = ["claude-code", "codex", "gemini-cli", "antigravity-cli", "kimi-cli", "grok-cli"];
+const VALID_RUNTIMES: ReadonlyArray<Runtime> = ["claude-code", "codex", "gemini-cli", "antigravity-cli", "kimi-cli", "grok-cli", "ollama"];
 
 function parseCascadeString(s: string): CascadeEntry[] {
   return s.split(",").map(tok => tok.trim()).filter(Boolean).map(tok => {

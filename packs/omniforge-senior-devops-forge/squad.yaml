@@ -1,0 +1,308 @@
+name: omniforge-senior-devops-forge
+version: "1.0.0"
+protocol: "5.0"
+description: |
+  Squad sênior full-stack OmniForge: desenvolvimento de software com bug-zero,
+  performance obsessiva, GitOps, IaC, Proxmox, Portainer/Traefik, DNS Cloudflare,
+  Forgejo CI e auditoria de produção. Mapeia skills internas do ecossistema
+  (code-excellence, omniforge-quality-gates, docker-ops, portainer-*, stack-health-audit).
+author: omniforge
+license: SUL-1.0
+slashPrefix: osf
+tags:
+  - software_engineering
+  - devops
+  - gitops
+  - proxmox
+  - portainer
+  - cloudflare
+  - zero-bug
+  - performance
+
+capabilities:
+  - id: engineering.feature.zero_bug_delivery
+    description: |
+      Entrega full-stack de feature ou serviço do briefing ao deploy verificado.
+      Inclui arquitetura, implementação, testes, quality gates OmniForge (7 gates),
+      performance baseline e handoff GitOps com recibo operacional.
+    domains: [software_engineering, devops, qa]
+    invoke:
+      type: workflow
+      ref: workflows/full-delivery.yaml
+    examples:
+      - "Implementar endpoint de API com testes e deploy no Portainer"
+      - "Desenvolver feature Laravel full-stack com zero bugs e GitOps"
+      - "Criar microserviço Node com CI Forgejo e stack Traefik"
+      - "Entregar módulo React + API com gates de qualidade e deploy"
+    not_for:
+      - "Apenas copy ou conteúdo de marketing (use squad de marketing)"
+      - "Somente auditoria sem implementação (use quality.code.full_audit)"
+    outputs:
+      - name: delivery_package
+        type: markdown
+        description: PR/plan, artefatos, checklist de gates e recibo de deploy
+      - name: deploy_receipt
+        type: json
+        description: SHA, stack, DNS, healthchecks e audit trace
+    fidelity:
+      status: experimental
+      threshold: 0.90
+    score_boost: 1.3
+    model_hint: opus
+    estimated_cost_usd: 2.50
+
+  - id: devops.stack.gitops_deploy
+    description: |
+      Deploy GitOps de stack Docker/Swarm via Portainer com compose validado,
+      Traefik v3, healthchecks, variáveis do cofre, DNS Cloudflare e verificação SSL.
+      Suporta migração Limited→Full control e Laravel/static sites.
+    domains: [devops, infrastructure, integration]
+    invoke:
+      type: workflow
+      ref: workflows/gitops-deploy.yaml
+    examples:
+      - "Fazer deploy da stack no Portainer com Traefik e DNS Cloudflare"
+      - "Migrar site para Portainer com Let's Encrypt"
+      - "Subir stack Laravel no Swarm com GitOps"
+      - "Redeploy da stack com pull de imagem e healthcheck"
+    not_for:
+      - "Provisionar VM Proxmox do zero (use infrastructure.proxmox.provision_vm)"
+    outputs:
+      - name: stack_manifest
+        type: markdown
+        description: Compose final, labels Traefik, env refs e rollback plan
+      - name: deploy_receipt
+        type: json
+        description: Stack ID, endpoint, DNS records, SSL status
+    score_boost: 1.2
+    model_hint: sonnet
+
+  - id: infrastructure.proxmox.provision_vm
+    description: |
+      Provisionamento e hardening de VMs no Proxmox para workloads OmniForge:
+      sizing, cloud-init, rede, storage, backup policy e handoff para Portainer agent.
+    domains: [infrastructure, devops, security]
+    invoke:
+      type: workflow
+      ref: workflows/proxmox-provision.yaml
+    examples:
+      - "Criar VM no Proxmox para novo serviço Docker"
+      - "Dimensionar e provisionar VM 128 para YebaTech no Proxmox"
+      - "Clonar template Proxmox e configurar rede para stack Portainer"
+    not_for:
+      - "Deploy de containers sem VM (use devops.stack.gitops_deploy)"
+    outputs:
+      - name: vm_spec
+        type: json
+        description: VMID, IP, recursos, template e checklist de hardening
+    score_boost: 1.0
+    model_hint: sonnet
+
+  - id: infrastructure.cloudflare.edge_configure
+    description: |
+      Configuração de edge Cloudflare: DNS A/CNAME, proxy vs DNS-only (crítico para MCP/SSE),
+      SSL mode, R2 bucket refs via orquestrador (sem credenciais globais), Page Rules básicas.
+    domains: [infrastructure, devops, security]
+    invoke:
+      type: task
+      ref: tasks/configure-cloudflare-edge.md
+      agent: agents/cloudflare-edge-engineer.md
+    examples:
+      - "Apontar DNS do subdomínio para o IP do Portainer"
+      - "Configurar Cloudflare DNS-only para endpoint MCP"
+      - "Atualizar registro A no Cloudflare para novo deploy"
+    not_for:
+      - "Deploy completo da stack (use devops.stack.gitops_deploy)"
+    outputs:
+      - name: dns_receipt
+        type: json
+        description: Zone, record IDs, proxy status, TTL
+    score_boost: 1.0
+    model_hint: sonnet
+
+  - id: quality.code.full_audit
+    description: |
+      Auditoria bug-zero: 7 gates OmniForge (validator, contract, unit, e2e, gitleaks,
+      semgrep, regression), code-excellence review, OWASP e checklist ISO 27001 Annex A.
+    domains: [qa, security, software_engineering]
+    invoke:
+      type: workflow
+      ref: workflows/zero-bug-audit.yaml
+    examples:
+      - "Rodar quality gates antes do merge"
+      - "Auditoria bug-zero no repositório"
+      - "Validar skill ou plugin antes de publicar no marketplace"
+      - "Code review sênior com foco em performance e segurança"
+    not_for:
+      - "Implementar feature nova (use engineering.feature.zero_bug_delivery)"
+    outputs:
+      - name: audit_report
+        type: markdown
+        description: Resultado por gate, findings priorizados e plano de remediação
+    score_boost: 1.2
+    model_hint: sonnet
+
+  - id: engineering.performance.optimize
+    description: |
+      Otimização de performance full-stack: profiling, N+1, bundle size, cache,
+      queries Postgres, Sidekiq, Docker resource limits e SLO de latência.
+    domains: [software_engineering, observability, backend]
+    invoke:
+      type: workflow
+      ref: workflows/performance-optimize.yaml
+    examples:
+      - "Otimizar performance da API que está lenta"
+      - "Reduzir tempo de resposta do Sidekiq e filas"
+      - "Profile e otimizar queries Postgres e índices"
+      - "Ajustar limits de CPU/memória dos containers"
+    not_for:
+      - "Healthcheck geral do cluster (use observability.stack.health_audit)"
+    outputs:
+      - name: performance_report
+        type: markdown
+        description: Baseline, gargalos, mudanças aplicadas e métricas pós-fix
+    score_boost: 1.1
+    model_hint: sonnet
+
+  - id: observability.stack.health_audit
+    description: |
+      Auditoria read-only de produção OmniForge: 9 camadas (stacks, replicas,
+      containers, disco, memória, Sidekiq, Postgres, erros, endpoints) com
+      classificação CRÍTICO/AVISO/OK e recomendações priorizadas.
+    domains: [observability, devops, infrastructure]
+    invoke:
+      type: workflow
+      ref: workflows/health-audit.yaml
+    examples:
+      - "Auditar saúde do cluster de produção"
+      - "Verificar se o stack está saudável no Portainer"
+      - "Healthcheck completo do OmniChat em produção"
+      - "Checar filas Sidekiq e disco no Swarm"
+    not_for:
+      - "Deploy ou mudança de infra (read-only apenas)"
+    outputs:
+      - name: health_matrix
+        type: markdown
+        description: Matriz 9 camadas com achados e recomendações
+    score_boost: 1.0
+    model_hint: sonnet
+
+  - id: security.infra.harden_stack
+    description: |
+      Hardening de stack e pipeline: credenciais imutáveis (política OmniForge),
+      pentest em camadas, Semgrep/gitleaks, Traefik headers, Portainer RBAC,
+      SSH hardening e validação pré-deploy.
+    domains: [security, devops, compliance]
+    invoke:
+      type: workflow
+      ref: workflows/security-harden.yaml
+    examples:
+      - "Endurecer stack Docker antes de ir para produção"
+      - "Revisão de segurança OWASP no serviço"
+      - "Validar que nenhum secret vazou no repositório"
+      - "Hardening Traefik e headers de segurança"
+    not_for:
+      - "Pentest ofensivo autorizado externo (escopo limitado a checklist interno)"
+    outputs:
+      - name: security_report
+        type: markdown
+        description: Findings por camada, severidade e remediação
+    score_boost: 1.1
+    model_hint: sonnet
+
+components:
+  agents:
+    - agents/forge-tech-lead.md
+    - agents/zero-bug-qa-architect.md
+    - agents/performance-hunter.md
+    - agents/gitops-platform-engineer.md
+    - agents/proxmox-infra-engineer.md
+    - agents/portainer-stack-architect.md
+    - agents/cloudflare-edge-engineer.md
+    - agents/fullstack-senior-dev.md
+    - agents/stack-health-sentinel.md
+    - agents/security-sre.md
+  tasks:
+    - tasks/plan-delivery.md
+    - tasks/implement-feature.md
+    - tasks/run-quality-gates.md
+    - tasks/deploy-gitops-stack.md
+    - tasks/provision-proxmox-vm.md
+    - tasks/configure-cloudflare-edge.md
+    - tasks/audit-stack-health.md
+    - tasks/optimize-performance.md
+    - tasks/harden-security.md
+    - tasks/synthesize-handoff.md
+  workflows:
+    - workflows/full-delivery.yaml
+    - workflows/gitops-deploy.yaml
+    - workflows/proxmox-provision.yaml
+    - workflows/zero-bug-audit.yaml
+    - workflows/performance-optimize.yaml
+    - workflows/health-audit.yaml
+    - workflows/security-harden.yaml
+
+runtime_requirements:
+  minimum:
+    - { runtime: claude-code, version: ">=1.0.0" }
+  compatible:
+    - { runtime: codex, version: ">=0.20.0" }
+    - { runtime: antigravity, version: ">=0.1.0" }
+  incompatible: []
+
+features_required:
+  - max_turns
+  - tool_whitelist
+  - subagent_spawning
+  - handoff_artifacts
+
+features_optional:
+  - hooks
+  - audit_trail
+  - telemetry_otel
+
+omniforge_skills_map:
+  description: Skills do ecossistema mapeadas por agente — invocar via Skill() quando aplicável
+  agents:
+    forge-tech-lead:
+      - omniforge-dev-flow
+      - omniforge-agent-orchestrator
+      - persona-omniforge
+    zero-bug-qa-architect:
+      - omniforge-quality-gates
+      - omniforge-quality-guard
+      - superpowers:test-driven-development
+      - superpowers:systematic-debugging
+    performance-hunter:
+      - code-excellence
+      - omniforge-perf-analyzer
+    gitops-platform-engineer:
+      - omniforge-dev-flow
+      - forgejo-api-client
+      - worktree-dev-flow
+    proxmox-infra-engineer:
+      - docker-ops
+      - omniforge-system-analysis
+    portainer-stack-architect:
+      - portainer-stack-full-control
+      - portainer-behind-traefik
+      - docker-site-portainer
+      - docker-ops
+      - laravel-portainer-deploy
+      - static-site-portainer-deploy
+    cloudflare-edge-engineer:
+      - docker-ops
+    fullstack-senior-dev:
+      - code-excellence
+      - backend-dev
+      - laravel-portainer-deploy
+    stack-health-sentinel:
+      - stack-health-audit
+      - sidekiq-swarm-healthcheck
+    security-sre:
+      - pentest-layers
+      - omniforge-quality-gates
+      - credentials-canonical
+
+output:
+  base_dir: default

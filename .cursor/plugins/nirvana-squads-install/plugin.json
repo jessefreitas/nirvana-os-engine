@@ -1,0 +1,7 @@
+{
+  "name": "nirvana-squads-install",
+  "version": "1.0.0",
+  "description": "Instala Nirvana-OS engine e squads — Cursor, Claude Code e Codex",
+  "runtimes": ["cursor", "claude-code", "codex"],
+  "skills": ["./skills/nirvana-squads-install"]
+}

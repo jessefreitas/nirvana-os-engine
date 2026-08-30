@@ -1,0 +1,6 @@
+workflow:
+  id: agent-execute
+  name: Ollama Agent Execute
+  type: pipeline
+  sequence:
+    - { id: plan, agent: ollama-agent, task: agent-plan.md, phase: planning }
