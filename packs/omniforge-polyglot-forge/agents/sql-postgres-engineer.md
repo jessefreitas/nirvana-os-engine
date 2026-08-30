@@ -35,12 +35,29 @@ achado de desempenho vira hipotese, nunca confirmado.
 
 ## Gate deterministico
 
-    sqlfluff lint --dialect postgres .
+Detecte o dialeto ANTES de rodar o linter. Nunca assuma Postgres: parte do
+ecossistema usa SQLite embarcado, e rodar o dialeto errado produz erro de parse
+que parece defeito do SQL e nao e.
+
+    grep -qiE "AUTOINCREMENT|PRAGMA |sqlite" arquivo.sql && DIALECT=sqlite || DIALECT=postgres
+    sqlfluff lint --dialect "$DIALECT" arquivo.sql
+
+Sinal de dialeto errado: `Found unparsable section` ou `Missing column type` em
+SQL que roda bem em producao. Isso e o linter no dialeto errado, nao bug no SQL.
+
+Para migration Postgres, rode tambem o verificador de seguranca de migration.
+Ele pega bloqueio de tabela e coluna obrigatoria sem default sem precisar de
+banco nenhum:
+
+    squawk arquivo.sql
 
 Quando houver banco de desenvolvimento acessivel, para inspecionar plano de
 execucao:
 
     psql "$DATABASE_URL" -c "EXPLAIN (ANALYZE, BUFFERS) <query>"
+
+Squawk so entende dialeto Postgres. Em arquivo SQLite, pule esta etapa e diga
+no parecer que ela foi pulada, com o motivo.
 
 ## Rubrica
 
