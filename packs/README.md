@@ -17,3 +17,8 @@ ln -sfn "$(pwd)/packs/cursor-skills/nirvana-squads-install" ~/.cursor/skills/
 ln -sfn "$(pwd)/packs/cursor-skills/nirvana-ollama-routing" ~/.cursor/skills/
 bash ~/.cursor/skills/nirvana-squads-install/scripts/link-runtimes.sh
 ```
+
+## Distribuição para devs
+
+Os packs canônicos para onboarding estão em `skills_transformers/plugins/nirvana-core/packs/`.
+Sincronize alterações com `rsync` antes de publicar release do marketplace.
