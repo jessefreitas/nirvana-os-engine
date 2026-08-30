@@ -1,0 +1,57 @@
+name: omniforge-polyglot-forge
+version: "1.0.0"
+protocol: "5.0"
+description: |
+  Squad de especialistas por stack real da OmniForge. Cada agente domina uma
+  linguagem e o seu ecossistema, e apoia todo julgamento em diagnostico de
+  language server antes de qualquer opiniao de modelo.
+author: omniforge
+license: SUL-1.0
+slashPrefix: opf
+tags:
+  - software_engineering
+  - code_review
+  - polyglot
+  - language_server
+
+capabilities:
+  - id: engineering.code.language_review
+    description: |
+      Review de codigo por especialista da linguagem. Roda o diagnostico do
+      language server e o linter nativo antes de qualquer apontamento de modelo,
+      e mede raio de impacto de mudanca de assinatura pelos chamadores reais.
+    domains: [software_engineering, qa]
+    invoke:
+      type: workflow
+      ref: workflows/language-review.yaml
+    examples:
+      - "Revisa este PR de TypeScript no backend"
+      - "Code review do modulo Go de autenticacao"
+      - "Revisar migration Postgres antes do merge"
+    not_for:
+      - "Deploy ou mudanca de infra (use o squad devops)"
+    outputs:
+      - name: review_report
+        type: markdown
+        description: Achados confirmados por ferramenta, hipoteses separadas
+    score_boost: 1.2
+    model_hint: sonnet
+
+components:
+  agents:
+    - agents/ts-node-backend-engineer.md
+  tasks: []
+  workflows: []
+
+runtime_requirements:
+  minimum:
+    - { runtime: claude-code, version: ">=1.0.0" }
+  compatible:
+    - { runtime: codex, version: ">=0.20.0" }
+
+features_required:
+  - tool_whitelist
+  - handoff_artifacts
+
+output:
+  base_dir: default
