@@ -58,3 +58,7 @@ tmp/
 
 # Generated test reports (legacy router regression HTML)
 skills/harness/tests/reports/
+
+# Generated per-machine state, not project config
+.claude/skills-status.log
+.omniforge
