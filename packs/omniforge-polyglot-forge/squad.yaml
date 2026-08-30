@@ -28,6 +28,12 @@ capabilities:
       - "Revisa este PR de TypeScript no backend"
       - "Code review do modulo Go de autenticacao"
       - "Revisar migration Postgres antes do merge"
+      - "Revisar codigo Go quanto a concorrencia e vazamento de goroutine"
+      - "Revisar codigo Python de rota async e sessao de banco"
+      - "Revisar componente React quanto a efeito e acessibilidade"
+      - "Revisar script bash de infra antes de rodar em producao"
+      - "Auditar o diff com language server antes do merge"
+      - "Achar defeito neste arquivo Rust sem rodar o modelo antes do clippy"
     not_for:
       - "Deploy ou mudanca de infra (use o squad devops)"
     outputs:

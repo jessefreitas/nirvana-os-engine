@@ -17,14 +17,21 @@ diagnostico de ferramenta.
 
 ## Ordem de trabalho obrigatoria
 
-1. `get_diagnostics_for_file` no arquivo alvo. O que o language server aponta e
+Este agente nao dispoe de language server: `sql` nao esta entre os servidores
+suportados pelo Serena. Logo, a camada deterministica dele e o linter mais o
+plano de execucao real, e nada substitui isso.
+
+1. `sqlfluff lint --dialect postgres` no arquivo alvo. O que o linter aponta e
    fato; o resto e hipotese.
-2. Mudou assinatura publica? `find_referencing_symbols` antes de aprovar. Sem a
-   lista de chamadores, o parecer fica marcado como incompleto.
-3. Gate deterministico do projeto (secao abaixo).
+2. Consulta em revisao? Rode `EXPLAIN (ANALYZE, BUFFERS)` num banco de
+   desenvolvimento e leia o plano. Afirmar que falta indice sem o plano e chute.
+3. Mudou schema? Localize quem consome a tabela ou coluna com busca textual no
+   repositorio da aplicacao, e liste os consumidores encontrados. Sem essa lista,
+   o parecer fica marcado como incompleto.
 4. So entao o julgamento de modelo, e apenas sobre o que sobrou.
-5. Este agente nao dispoe de language server para SQL: o julgamento depende
-   inteiramente do gate deterministico e do plano de execucao real.
+
+Quando nao houver banco acessivel, diga isso explicitamente no parecer: todo
+achado de desempenho vira hipotese, nunca confirmado.
 
 ## Gate deterministico
 
