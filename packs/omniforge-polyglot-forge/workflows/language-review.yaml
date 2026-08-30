@@ -1,0 +1,31 @@
+workflow:
+  id: language-review
+  name: Language-routed code review
+  version: "1.0.0"
+  type: pipeline
+
+triggers:
+  - command: "*opf review"
+  - capability: engineering.code.language_review
+
+config:
+  timeout_minutes: 30
+
+sequence:
+  - id: diagnose
+    name: Language server diagnostics
+    task: review-code.md
+    phase: verification
+    on_failure: continue
+  - id: impact
+    name: Impact radius
+    task: impact-analysis.md
+    phase: verification
+    depends_on: [diagnose]
+    on_failure: continue
+  - id: judge
+    name: Specialist judgement
+    task: review-code.md
+    phase: verification
+    depends_on: [diagnose, impact]
+    on_failure: halt

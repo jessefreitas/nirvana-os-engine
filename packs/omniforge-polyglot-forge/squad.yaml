@@ -37,11 +37,46 @@ capabilities:
     score_boost: 1.2
     model_hint: sonnet
 
+  - id: engineering.code.language_implement
+    description: |
+      Implementacao por especialista da linguagem, com teste que falha primeiro,
+      gate deterministico da stack e suite inteira como guarda de regressao.
+    domains: [software_engineering]
+    invoke:
+      type: workflow
+      ref: workflows/language-implement.yaml
+    examples:
+      - "Implementa o endpoint de autenticacao em FastAPI"
+      - "Corrige o bug de concorrencia no servico Go"
+      - "Escreve a migration com indice concorrente"
+    not_for:
+      - "Deploy da mudanca (use o squad devops)"
+    outputs:
+      - name: change_report
+        type: markdown
+        description: Diff, saida do gate e confirmacao da suite
+    score_boost: 1.2
+    model_hint: sonnet
+
 components:
   agents:
     - agents/ts-node-backend-engineer.md
-  tasks: []
-  workflows: []
+    - agents/ts-react-frontend-engineer.md
+    - agents/python-fastapi-engineer.md
+    - agents/python-ai-engineer.md
+    - agents/php-laravel-engineer.md
+    - agents/go-services-engineer.md
+    - agents/rust-systems-engineer.md
+    - agents/ruby-rails-chatwoot-engineer.md
+    - agents/sql-postgres-engineer.md
+    - agents/bash-infra-engineer.md
+  tasks:
+    - tasks/review-code.md
+    - tasks/impact-analysis.md
+    - tasks/implement-change.md
+  workflows:
+    - workflows/language-review.yaml
+    - workflows/language-implement.yaml
 
 runtime_requirements:
   minimum:
@@ -52,6 +87,24 @@ runtime_requirements:
 features_required:
   - tool_whitelist
   - handoff_artifacts
+
+language_routing:
+  description: Extensao dominante do diff seleciona o agente e o language server
+  map:
+    ".ts": { agent: ts-node-backend-engineer, lsp: typescript }
+    ".tsx": { agent: ts-react-frontend-engineer, lsp: typescript }
+    ".jsx": { agent: ts-react-frontend-engineer, lsp: typescript }
+    ".py": { agent: python-fastapi-engineer, lsp: python }
+    ".php": { agent: php-laravel-engineer, lsp: php }
+    ".go": { agent: go-services-engineer, lsp: go }
+    ".rs": { agent: rust-systems-engineer, lsp: rust }
+    ".rb": { agent: ruby-rails-chatwoot-engineer, lsp: ruby }
+    ".sql": { agent: sql-postgres-engineer, lsp: null }
+    ".sh": { agent: bash-infra-engineer, lsp: bash }
+  ambiguous:
+    note: |
+      Arquivo .py com langchain, crewai ou SDK de LLM no import roteia para
+      python-ai-engineer em vez de python-fastapi-engineer.
 
 output:
   base_dir: default

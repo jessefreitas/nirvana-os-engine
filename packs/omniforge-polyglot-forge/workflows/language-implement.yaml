@@ -1,0 +1,25 @@
+workflow:
+  id: language-implement
+  name: Language-routed implementation
+  version: "1.0.0"
+  type: pipeline
+
+triggers:
+  - command: "*opf implement"
+  - capability: engineering.code.language_implement
+
+config:
+  timeout_minutes: 60
+
+sequence:
+  - id: implement
+    name: Implement with failing test first
+    task: implement-change.md
+    phase: implementation
+    on_failure: retry
+  - id: verify
+    name: Review own change
+    task: review-code.md
+    phase: verification
+    depends_on: [implement]
+    on_failure: halt
