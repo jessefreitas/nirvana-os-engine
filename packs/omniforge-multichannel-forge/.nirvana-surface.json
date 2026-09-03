@@ -1,0 +1,129 @@
+{
+  "schema": 3,
+  "kind": "squad",
+  "slug": "omniforge-multichannel-forge",
+  "contract_version": "1.0.0",
+  "surface_hash": "77fc91b0cc8f23b6",
+  "prose_hash": "94ff36d995c9a229",
+  "entries": {
+    "agent:agents/agy-claude-reserve.md": {
+      "type": "agent",
+      "hash": "2803e9c2098e0047"
+    },
+    "agent:agents/channel-maestro.md": {
+      "type": "agent",
+      "hash": "e98954d6f88d9bb6"
+    },
+    "agent:agents/codex-luna-scout.md": {
+      "type": "agent",
+      "hash": "9d435c0375c55baa"
+    },
+    "agent:agents/codex-sol-architect.md": {
+      "type": "agent",
+      "hash": "13ebb237ed22e8e0"
+    },
+    "agent:agents/codex-spark-fixer.md": {
+      "type": "agent",
+      "hash": "3c00ddfd7b55efb8"
+    },
+    "agent:agents/codex-terra-builder.md": {
+      "type": "agent",
+      "hash": "a7ef4647eb4c2feb"
+    },
+    "agent:agents/cursor-first-hand.md": {
+      "type": "agent",
+      "hash": "a7a874c5418abfae"
+    },
+    "agent:agents/gemini-flash-swarm.md": {
+      "type": "agent",
+      "hash": "9359ec40239df763"
+    },
+    "agent:agents/gemini-pro-analyst.md": {
+      "type": "agent",
+      "hash": "971c872e59b1ea25"
+    },
+    "agent:agents/grok-adversary.md": {
+      "type": "agent",
+      "hash": "e1ba42d31586fdab"
+    },
+    "capability:engineering.code.channel_failover": {
+      "type": "capability",
+      "binding": "workflow:workflows/channel-failover",
+      "routing": [
+        "domain:devops",
+        "domain:software_engineering",
+        "produces:code-change",
+        "produces:failover-log"
+      ],
+      "hash": "8d8c789fada1be5c"
+    },
+    "capability:engineering.code.multichannel_implement": {
+      "type": "capability",
+      "binding": "workflow:workflows/multichannel-implement",
+      "routing": [
+        "domain:multi_agent_orchestration",
+        "domain:software_engineering",
+        "produces:code-change",
+        "produces:verification-receipt"
+      ],
+      "hash": "534274f0976c4ca2"
+    },
+    "capability:engineering.code.zero_anthropic_delivery": {
+      "type": "capability",
+      "binding": "workflow:workflows/zero-anthropic-delivery",
+      "routing": [
+        "domain:automation",
+        "domain:software_engineering",
+        "produces:batch-receipt",
+        "produces:code-change"
+      ],
+      "hash": "4fd29d24a77e7877"
+    },
+    "capability:quality.review.adversarial_second_opinion": {
+      "type": "capability",
+      "binding": "workflow:workflows/adversarial-review",
+      "routing": [
+        "domain:analytics",
+        "domain:qa",
+        "produces:review-verdict"
+      ],
+      "hash": "0a2421bbfdef24f2"
+    },
+    "task:tasks/adversarial-review.md": {
+      "type": "task",
+      "hash": "c813aaceac337ffe"
+    },
+    "task:tasks/failover-cascade.md": {
+      "type": "task",
+      "hash": "3e145c18ecfe3f17"
+    },
+    "task:tasks/implement-via-channel.md": {
+      "type": "task",
+      "hash": "975fd3ae89b71756"
+    },
+    "task:tasks/select-channel.md": {
+      "type": "task",
+      "hash": "dad1ca3082c49354"
+    },
+    "task:tasks/verify-channel-output.md": {
+      "type": "task",
+      "hash": "c4e118b0206ce84c"
+    },
+    "workflow:workflows/adversarial-review": {
+      "type": "workflow",
+      "hash": "d1fb2f1ad3c75b93"
+    },
+    "workflow:workflows/channel-failover": {
+      "type": "workflow",
+      "hash": "a1eeb6f8af7f16d6"
+    },
+    "workflow:workflows/multichannel-implement": {
+      "type": "workflow",
+      "hash": "8c22098caa31adee"
+    },
+    "workflow:workflows/zero-anthropic-delivery": {
+      "type": "workflow",
+      "hash": "f82a7adac28eac74"
+    }
+  }
+}

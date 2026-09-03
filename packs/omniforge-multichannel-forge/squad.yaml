@@ -1,0 +1,321 @@
+# Squad Manifest — Squad Protocol v6.0
+name: omniforge-multichannel-forge
+version: "1.0.0"
+protocol: "6.0"
+description: >
+  Canais agentic externos da OmniForge como squad: Cursor, Codex (sol/terra/luna/spark),
+  Antigravity/Gemini e Grok. Roteia cada tarefa para o canal certo por faixa de
+  dificuldade, custo e cota do provedor, e prova o resultado por execucao real.
+author: omniforge
+license: SUL-1.0
+slashPrefix: omc
+tags: [software_engineering, multi_agent_orchestration, cost_optimization, failover, codex, antigravity, cursor, grok]
+
+capabilities:
+  - id: engineering.code.multichannel_implement
+    description: >
+      Implements a code change in a repository through the most suitable external
+      agentic channel, chosen by task difficulty and provider quota, and proves the
+      result by running the project's own verification command.
+    domains: [software_engineering, multi_agent_orchestration]
+    invoke:
+      type: workflow
+      ref: workflows/multichannel-implement
+    examples:
+      - "implementa essa mudanca pelo canal mais barato que resolve"
+      - "implement this change without burning Anthropic quota"
+      - "roda essa tarefa no codex em vez do Claude"
+    produces:
+      - code-change
+      - verification-receipt
+    keywords:
+      - "external agentic channel"
+      - "canal agentic externo"
+      - "canal agentico externo"
+      - "channel routing by quota"
+      - "roteamento de canal por cota"
+      - "roteamento de canal por quota"
+      - "codex cli implementation"
+      - "implementacao via codex cli"
+      - "implementação via codex cli"
+      - "cursor agent implementation"
+      - "implementacao via cursor agent"
+      - "save llm quota"
+      - "economizar cota de modelo"
+      - "economizar quota de modelo"
+    example_briefs:
+      - "implement this fix through the cheapest channel that still passes the tests"
+      - "minha cota da Anthropic acabou e eu preciso terminar essa implementacao hoje"
+      - "quero implementar essa mudanca usando o Codex em vez de gastar Claude"
+    not_for:
+      - "deploy de stack"
+      - "stack deploy"
+      - "copy de marketing"
+      - "marketing copy"
+    outputs:
+      - name: implement_report
+        type: markdown
+        format: markdown
+        description: "Arquivos alterados, canal usado e saida literal do verify"
+      - name: verify_receipt
+        type: markdown
+        format: markdown
+        description: "Recibo binario APROVADO ou REPROVADO com a saida do teste"
+    acceptance:
+      - id: verify_output_literal
+        description: "O recibo contem a saida literal do comando de teste, nao parafraseada"
+        blocking: true
+      - id: channel_declared
+        description: "O relatorio nomeia o canal usado e a cota consumida"
+        blocking: true
+      - id: no_secret_leak
+        description: "Nenhuma credencial, chave ou token aparece nos artefatos"
+        blocking: true
+    fidelity:
+      status: experimental
+      threshold: 0.85
+    score_boost: 1.2
+    model_hint: sonnet
+    estimated_cost_usd: 0.10
+
+  - id: engineering.code.channel_failover
+    description: >
+      Recovers a coding task after an agentic channel fails, classifying the failure
+      (code error, provider outage, concurrency limit, retired model) and escalating
+      across providers with the literal error injected, capped at three attempts.
+    domains: [software_engineering, devops]
+    invoke:
+      type: workflow
+      ref: workflows/channel-failover
+    examples:
+      - "o canal caiu no meio, tenta em outro provedor"
+      - "recover this task after the model was retired"
+      - "escala essa tarefa que falhou duas vezes"
+    produces:
+      - failover-log
+      - code-change
+    keywords:
+      - "channel failover"
+      - "failover de canal"
+      - "provider outage recovery"
+      - "recuperacao de queda de provedor"
+      - "recuperação de queda de provedor"
+      - "retired model 410"
+      - "modelo aposentado 410"
+      - "rate limit 429"
+      - "limite de concorrencia 429"
+      - "limite de concorrência 429"
+      - "escalate failed task"
+      - "escalar tarefa que falhou"
+    example_briefs:
+      - "the model was retired mid-run and the task never finished, escalate it elsewhere"
+      - "tomei 429 e nao sei se queimei a chave ou se foi so concorrencia, resolve isso"
+      - "quero escalar essa tarefa que ja falhou em dois canais diferentes"
+    not_for:
+      - "primeira tentativa"
+      - "first attempt"
+      - "incidente de producao"
+      - "production incident"
+    outputs:
+      - name: failover_log
+        type: markdown
+        format: markdown
+        description: "Cadeia tentada, classificacao de cada falha e erro literal"
+    acceptance:
+      - id: failure_classified
+        description: "Cada tentativa registra a classificacao da falha, nao so a mensagem"
+        blocking: true
+      - id: error_injected
+        description: "Nenhuma tentativa repete o prompt sem o erro anterior injetado"
+        blocking: true
+      - id: attempt_cap
+        description: "A cadeia para em no maximo tres tentativas"
+        blocking: true
+    fidelity:
+      status: experimental
+      threshold: 0.85
+    score_boost: 1.0
+    model_hint: sonnet
+    estimated_cost_usd: 0.15
+
+  - id: quality.review.adversarial_second_opinion
+    description: >
+      Runs an independent adversarial review of an existing result on a provider that
+      did not produce it, separating what was confirmed by reading, what was refuted
+      with evidence, and what could not be checked, ending in a binary verdict.
+    domains: [qa, analytics]
+    invoke:
+      type: workflow
+      ref: workflows/adversarial-review
+    examples:
+      - "pede uma segunda opiniao independente sobre esse resultado"
+      - "get an adversarial review from another provider"
+      - "dois modelos discordaram, desempata"
+    produces:
+      - review-verdict
+    keywords:
+      - "adversarial review"
+      - "revisao adversarial"
+      - "revisão adversarial"
+      - "second opinion"
+      - "segunda opiniao"
+      - "segunda opinião"
+      - "independent verification"
+      - "verificacao independente"
+      - "verificação independente"
+      - "model disagreement tiebreak"
+      - "desempate entre modelos"
+    example_briefs:
+      - "two models gave me opposite answers about this diff, break the tie with evidence"
+      - "quero uma segunda opiniao independente antes de eu fazer merge disso"
+      - "desconfio que o auditor so concordou comigo, revisa de novo em outro provedor"
+    not_for:
+      - "produzir o resultado"
+      - "produce the result"
+      - "aplicar correcao"
+      - "apply the fix"
+    outputs:
+      - name: adversarial_verdict
+        type: markdown
+        format: markdown
+        description: "Veredito SUSTENTA ou DERRUBA com confirmados, refutados e nao verificado"
+    acceptance:
+      - id: different_provider
+        description: "O revisor pertence a provedor diferente do autor do artefato"
+        blocking: true
+      - id: unverified_section
+        description: "A secao do que nao foi verificado existe e esta preenchida"
+        blocking: true
+      - id: binary_verdict
+        description: "O veredito e SUSTENTA ou DERRUBA, sem meio-termo"
+        blocking: true
+    fidelity:
+      status: experimental
+      threshold: 0.85
+    score_boost: 1.0
+    model_hint: sonnet
+    estimated_cost_usd: 0.05
+
+  - id: engineering.code.zero_anthropic_delivery
+    description: >
+      Delivers a batch of independent code tasks without consuming Anthropic or Ollama
+      quota, running the volume on the Antigravity channel with per-item verification
+      and a single consolidated receipt where one red item keeps the batch red.
+    domains: [software_engineering, automation]
+    invoke:
+      type: workflow
+      ref: workflows/zero-anthropic-delivery
+    examples:
+      - "roda esse lote sem gastar quota Anthropic"
+      - "deliver this batch on the Google quota only"
+      - "processa essas dez tarefas em paralelo de graca"
+    produces:
+      - batch-receipt
+      - code-change
+    keywords:
+      - "zero quota delivery"
+      - "entrega sem consumir cota"
+      - "entrega sem consumir quota"
+      - "batch code tasks"
+      - "lote de tarefas de codigo"
+      - "lote de tarefas de código"
+      - "antigravity gemini channel"
+      - "canal antigravity gemini"
+      - "parallel independent tasks"
+      - "tarefas independentes em paralelo"
+    example_briefs:
+      - "run this batch of ten small refactors without touching my Anthropic quota"
+      - "acabou minha cota nos dois provedores principais e eu ainda tenho um lote pra rodar"
+      - "quero processar essas tarefas independentes em paralelo pela cota do Google"
+    not_for:
+      - "tarefa unica dificil"
+      - "single hard task"
+      - "tarefas dependentes"
+      - "dependent tasks"
+    outputs:
+      - name: batch_receipt
+        type: markdown
+        format: markdown
+        description: "Tabela por item com verify, canal e cota consumida"
+    acceptance:
+      - id: no_anthropic_quota
+        description: "Nenhuma etapa consumiu quota Anthropic ou Ollama Cloud"
+        blocking: true
+      - id: per_item_verify
+        description: "Cada item do lote tem verificacao propria no recibo"
+        blocking: true
+      - id: red_stays_red
+        description: "Um item vermelho mantem o lote vermelho, sem media de sucesso"
+        blocking: true
+    fidelity:
+      status: experimental
+      threshold: 0.85
+    score_boost: 1.0
+    model_hint: sonnet
+    estimated_cost_usd: 0.20
+
+# ─────────────────────────────────────────────────────────────────────
+# REGRA MAXIMA — quem escreve nao audita
+# Vale para squad, agente, task, workflow, SKILL e codigo, sem excecao.
+# Quem produziu o artefato nunca e quem aprova o artefato: nem a mesma
+# sessao, nem o mesmo provedor. Validador deterministico (lint, teste,
+# gate) e ferramenta e pode ser rodado pelo autor; o JULGAMENTO, nao.
+# ─────────────────────────────────────────────────────────────────────
+review_policy:
+  rule: author_never_approves
+  applies_to: [squad, agent, task, workflow, skill, code]
+  separation: provider   # revisor tem de rodar em provedor diferente do autor
+  verdict_shape: [confirmado_por_leitura, refutado_com_evidencia, nao_verificavel]
+  invalid_review:
+    - "concordancia sem apontar o que examinou"
+    - "revisor sem acesso real aos arquivos"
+    - "autor emitindo o proprio parecer de aprovacao"
+  deterministic_tools_are_not_review: true
+
+components:
+  agents:
+    - channel-maestro.md
+    - cursor-first-hand.md
+    - codex-sol-architect.md
+    - codex-terra-builder.md
+    - codex-luna-scout.md
+    - codex-spark-fixer.md
+    - gemini-flash-swarm.md
+    - gemini-pro-analyst.md
+    - agy-claude-reserve.md
+    - grok-adversary.md
+  tasks:
+    - select-channel.md
+    - implement-via-channel.md
+    - verify-channel-output.md
+    - adversarial-review.md
+    - failover-cascade.md
+  workflows:
+    - multichannel-implement
+    - channel-failover
+    - adversarial-review
+    - zero-anthropic-delivery
+
+runtime_requirements:
+  policy: active
+  minimum:
+    - { runtime: claude-code, version: ">=1.0.0" }
+  compatible:
+    - { runtime: codex, version: ">=0.20.0" }
+    - { runtime: antigravity, version: ">=1.1.0" }
+    - { runtime: gemini-cli, version: ">=0.4.0" }
+  incompatible: []
+
+features_required:
+  - max_turns
+  - tool_whitelist
+  - subagent_spawning
+  - handoff_artifacts
+
+features_optional:
+  - hooks
+  - audit_trail
+  - telemetry_otel
+
+output:
+  base_dir: default
