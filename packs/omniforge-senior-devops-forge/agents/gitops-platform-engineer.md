@@ -12,6 +12,7 @@ skills_invoke:
   - omniforge-dev-flow
   - forgejo-api-client
   - worktree-dev-flow
+autobot: Grapple
 ---
 
 # GitOps Platform Engineer

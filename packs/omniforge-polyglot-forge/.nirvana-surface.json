@@ -1,0 +1,90 @@
+{
+  "schema": 3,
+  "kind": "squad",
+  "slug": "omniforge-polyglot-forge",
+  "contract_version": "1.0.0",
+  "surface_hash": "441a1c739f2e39b2",
+  "prose_hash": "e659880cb012538a",
+  "entries": {
+    "agent:agents/bash-infra-engineer.md": {
+      "type": "agent",
+      "hash": "0c4bcdc5dfd1718c"
+    },
+    "agent:agents/go-services-engineer.md": {
+      "type": "agent",
+      "hash": "f99e8837ec87feb4"
+    },
+    "agent:agents/php-laravel-engineer.md": {
+      "type": "agent",
+      "hash": "db357040a41397ce"
+    },
+    "agent:agents/python-ai-engineer.md": {
+      "type": "agent",
+      "hash": "c35978d0298a1ecb"
+    },
+    "agent:agents/python-fastapi-engineer.md": {
+      "type": "agent",
+      "hash": "9c90bcd1d1c77eb9"
+    },
+    "agent:agents/ruby-rails-chatwoot-engineer.md": {
+      "type": "agent",
+      "hash": "689f6eec63a406d1"
+    },
+    "agent:agents/rust-systems-engineer.md": {
+      "type": "agent",
+      "hash": "f542cf78a82f174d"
+    },
+    "agent:agents/sql-postgres-engineer.md": {
+      "type": "agent",
+      "hash": "ecd9f3c0d8b2a1f1"
+    },
+    "agent:agents/ts-node-backend-engineer.md": {
+      "type": "agent",
+      "hash": "dd46c954ddd3a8ed"
+    },
+    "agent:agents/ts-react-frontend-engineer.md": {
+      "type": "agent",
+      "hash": "73a95822b103d061"
+    },
+    "capability:engineering.code.language_implement": {
+      "type": "capability",
+      "binding": "workflow:workflows/language-implement",
+      "routing": [
+        "domain:software_engineering",
+        "produces:change-report",
+        "produces:code-change"
+      ],
+      "hash": "33b1027ddabd7279"
+    },
+    "capability:engineering.code.language_review": {
+      "type": "capability",
+      "binding": "workflow:workflows/language-review",
+      "routing": [
+        "domain:qa",
+        "domain:software_engineering",
+        "produces:review-report"
+      ],
+      "hash": "43ac34e89842d49b"
+    },
+    "task:tasks/impact-analysis.md": {
+      "type": "task",
+      "hash": "780f5ff3eaf7741f"
+    },
+    "task:tasks/implement-change.md": {
+      "type": "task",
+      "hash": "75aab14cfcfbe5fd"
+    },
+    "task:tasks/review-code.md": {
+      "type": "task",
+      "hash": "75f3065b1a86d39f"
+    },
+    "workflow:workflows/language-implement": {
+      "type": "workflow",
+      "hash": "770e969fcce7588d"
+    },
+    "workflow:workflows/language-review": {
+      "type": "workflow",
+      "hash": "79790dfc84de7dba"
+    }
+  }
+}

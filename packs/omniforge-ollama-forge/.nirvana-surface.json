@@ -1,0 +1,137 @@
+{
+  "schema": 3,
+  "kind": "squad",
+  "slug": "omniforge-ollama-forge",
+  "contract_version": "1.0.0",
+  "surface_hash": "80e6b84efb3655e2",
+  "prose_hash": "d34e51057376694f",
+  "entries": {
+    "agent:agents/ollama-agent.md": {
+      "type": "agent",
+      "hash": "e61d3473b5348cc3"
+    },
+    "agent:agents/ollama-coder.md": {
+      "type": "agent",
+      "hash": "4595ccff740e9f7f"
+    },
+    "agent:agents/ollama-maestro.md": {
+      "type": "agent",
+      "hash": "77260d4ca9e1ea89"
+    },
+    "agent:agents/ollama-reasoner.md": {
+      "type": "agent",
+      "hash": "d23ccc227d4dc313"
+    },
+    "agent:agents/ollama-scribe.md": {
+      "type": "agent",
+      "hash": "1f53d71864f00a8b"
+    },
+    "agent:agents/ollama-vision.md": {
+      "type": "agent",
+      "hash": "dfce9ead18a5be65"
+    },
+    "capability:engineering.agent.ollama_execute": {
+      "type": "capability",
+      "binding": "workflow:workflows/agent-execute",
+      "routing": [
+        "domain:ai_engineering",
+        "domain:automation",
+        "produces:agent-report",
+        "produces:execution-plan"
+      ],
+      "hash": "fab3c3a4e4fcab30"
+    },
+    "capability:engineering.code.ollama_generate": {
+      "type": "capability",
+      "binding": "workflow:workflows/code-generate",
+      "routing": [
+        "domain:ai_engineering",
+        "domain:software_engineering",
+        "produces:generated-code"
+      ],
+      "hash": "926a70b9dd8915c3"
+    },
+    "capability:knowledge.reason.ollama_audit": {
+      "type": "capability",
+      "binding": "task:tasks/audit-output.md",
+      "routing": [
+        "domain:analytics",
+        "domain:qa",
+        "produces:audit-verdict"
+      ],
+      "hash": "0f792b597eddf5c1"
+    },
+    "capability:knowledge.text.ollama_summarize": {
+      "type": "capability",
+      "binding": "task:tasks/summarize-text.md",
+      "routing": [
+        "domain:content",
+        "domain:knowledge_management",
+        "produces:adr",
+        "produces:summary-document"
+      ],
+      "hash": "eb6af97fd86b83c4"
+    },
+    "capability:media.vision.ollama_ocr": {
+      "type": "capability",
+      "binding": "workflow:workflows/vision-ocr",
+      "routing": [
+        "domain:document_processing",
+        "domain:media",
+        "produces:image-analysis",
+        "produces:ocr-text"
+      ],
+      "hash": "a858a66e0fbe4ccf"
+    },
+    "capability:orchestration.ollama.batch_dispatch": {
+      "type": "capability",
+      "binding": "workflow:workflows/batch-dispatch",
+      "routing": [
+        "domain:automation",
+        "domain:multi_agent_orchestration",
+        "produces:batch-receipt"
+      ],
+      "hash": "44c07c1e9b903efd"
+    },
+    "task:tasks/agent-plan.md": {
+      "type": "task",
+      "hash": "5a6186d0d8d2180f"
+    },
+    "task:tasks/audit-output.md": {
+      "type": "task",
+      "hash": "c616e507b96a970f"
+    },
+    "task:tasks/batch-dispatch.md": {
+      "type": "task",
+      "hash": "94b94337722e1546"
+    },
+    "task:tasks/generate-code.md": {
+      "type": "task",
+      "hash": "140b4a885a23bb91"
+    },
+    "task:tasks/summarize-text.md": {
+      "type": "task",
+      "hash": "21ce0ada5bb43803"
+    },
+    "task:tasks/vision-ocr.md": {
+      "type": "task",
+      "hash": "ae88fdb3cda0e595"
+    },
+    "workflow:workflows/agent-execute": {
+      "type": "workflow",
+      "hash": "1f06293c4b36ef89"
+    },
+    "workflow:workflows/batch-dispatch": {
+      "type": "workflow",
+      "hash": "fe1d897ed3c5ba9a"
+    },
+    "workflow:workflows/code-generate": {
+      "type": "workflow",
+      "hash": "44c31ca2b45d3520"
+    },
+    "workflow:workflows/vision-ocr": {
+      "type": "workflow",
+      "hash": "92badd9998a03a28"
+    }
+  }
+}

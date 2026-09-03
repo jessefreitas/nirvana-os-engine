@@ -11,6 +11,7 @@ archetype: Observer
 skills_invoke:
   - stack-health-audit
   - sidekiq-swarm-healthcheck
+autobot: Soundwave
 ---
 
 # Stack Health Sentinel

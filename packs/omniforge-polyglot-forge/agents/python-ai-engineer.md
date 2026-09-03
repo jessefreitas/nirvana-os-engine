@@ -9,6 +9,7 @@ maxTurns: 40
 tools: [Read, Write, Edit, Glob, Grep, Bash]
 language_server: python
 archetype: Specialist
+autobot: Jetfire
 ---
 
 # Python AI Engineer

@@ -7,6 +7,7 @@ model_hint: ollama/kimi-k2.6
 ollama_type: agent
 maxTurns: 35
 tools: [Read, Write, Grep, Bash]
+autobot: Jetfire
 ---
 
 # Ollama Agent

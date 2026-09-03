@@ -12,6 +12,7 @@ skills_invoke:
   - omniforge-dev-flow
   - omniforge-agent-orchestrator
   - persona-omniforge
+autobot: Ultra Magnus
 ---
 
 # Forge Tech Lead

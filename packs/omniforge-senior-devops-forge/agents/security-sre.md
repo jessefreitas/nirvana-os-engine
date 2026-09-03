@@ -12,6 +12,7 @@ skills_invoke:
   - pentest-layers
   - omniforge-quality-gates
   - credentials-canonical
+autobot: Ravage
 ---
 
 # Security SRE

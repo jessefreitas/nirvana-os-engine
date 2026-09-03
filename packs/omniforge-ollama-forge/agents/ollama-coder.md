@@ -7,6 +7,7 @@ model_hint: ollama/kimi-k2.7-code
 ollama_type: code
 maxTurns: 30
 tools: [Read, Write, Edit, Bash]
+autobot: Hoist
 ---
 
 # Ollama Coder

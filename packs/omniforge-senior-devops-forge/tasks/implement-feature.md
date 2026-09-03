@@ -8,8 +8,8 @@ duration_estimate: 15-60 min
 # Task: Implement Feature
 
 ## Input
-- `plan.json` do forge-tech-lead
-- `brief` enriquecido
+- `plan.json` do forge-tech-lead (deve carregar `intent_path`)
+- Intent aceito no repo alvo — não implementar só com brief de chat
 
 ## Steps
 1. Invocar skill `code-excellence` para calibrar profundidade

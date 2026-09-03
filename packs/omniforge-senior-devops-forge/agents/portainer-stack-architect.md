@@ -15,6 +15,7 @@ skills_invoke:
   - docker-ops
   - laravel-portainer-deploy
   - static-site-portainer-deploy
+autobot: Grapple
 ---
 
 # Portainer Stack Architect

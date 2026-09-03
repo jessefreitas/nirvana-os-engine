@@ -21,6 +21,7 @@ sequence:
     task: plan-delivery.md
     phase: planning
     inputs:
+      intent_cmd: "python3 scripts/intent_home.py resolve --for-build"
       brief: "$trigger.brief"
     outputs:
       plan: plan.json

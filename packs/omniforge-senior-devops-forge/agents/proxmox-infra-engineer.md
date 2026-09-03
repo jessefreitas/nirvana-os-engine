@@ -11,6 +11,7 @@ archetype: Infra
 skills_invoke:
   - docker-ops
   - omniforge-system-analysis
+autobot: Grapple
 ---
 
 # Proxmox Infra Engineer

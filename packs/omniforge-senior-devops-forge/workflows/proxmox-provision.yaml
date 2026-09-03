@@ -32,8 +32,8 @@ sequence:
     on_failure: halt
 
   - id: harden
-    name: Security Hardening
-    agent: security-sre
+    name: Security Hardening (portao independente)
+    agent: shockwave
     task: harden-security.md
     phase: verification
     depends_on: [provision]

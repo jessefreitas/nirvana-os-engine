@@ -9,6 +9,7 @@ maxTurns: 40
 tools: [Read, Write, Edit, Glob, Grep, Bash]
 language_server: php
 archetype: Specialist
+autobot: Hoist
 ---
 
 # PHP Laravel Engineer

@@ -9,6 +9,7 @@ maxTurns: 40
 tools: [Read, Write, Edit, Glob, Grep, Bash]
 language_server: go
 archetype: Specialist
+autobot: Hoist
 ---
 
 # Go Services Engineer

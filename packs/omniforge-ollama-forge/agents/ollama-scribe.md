@@ -7,6 +7,7 @@ model_hint: ollama/glm-5.3
 ollama_type: text
 maxTurns: 20
 tools: [Read, Write]
+autobot: Bumblebee
 ---
 
 # Ollama Scribe

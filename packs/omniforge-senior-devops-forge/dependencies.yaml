@@ -1,0 +1,10 @@
+# Auto-generated dependency manifest (mechanical fixer).
+# This squad declares zero external dependencies beyond the framework runtime.
+# Edit if your squad uses external services / models / npm or pip packages.
+self_contained: true
+system: []
+node: []
+python: []
+services: []
+models: []
+env_vars: []

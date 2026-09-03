@@ -10,6 +10,7 @@ tools: [Read, Write, Edit, Glob, Grep, Bash]
 archetype: Edge
 skills_invoke:
   - docker-ops
+autobot: Grapple
 ---
 
 # Cloudflare Edge Engineer

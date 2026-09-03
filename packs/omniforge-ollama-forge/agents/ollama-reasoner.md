@@ -7,6 +7,7 @@ model_hint: ollama/deepseek-v4-pro
 ollama_type: agent
 maxTurns: 25
 tools: [Read, Grep, Bash]
+autobot: Shockwave
 ---
 
 # Ollama Reasoner

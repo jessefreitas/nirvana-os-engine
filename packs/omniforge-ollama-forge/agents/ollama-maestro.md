@@ -6,6 +6,7 @@ whenToUse: Orquestra workers Ollama dentro da squad. Não gera artefatos — des
 model_hint: inherit
 maxTurns: 25
 tools: [Read, Grep, Bash, Agent]
+autobot: Hoist
 ---
 
 # Ollama Maestro

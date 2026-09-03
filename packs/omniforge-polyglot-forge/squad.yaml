@@ -1,116 +1,199 @@
 name: omniforge-polyglot-forge
-version: "1.0.0"
-protocol: "5.0"
-description: |
-  Squad de especialistas por stack real da OmniForge. Cada agente domina uma
+version: 1.0.0
+protocol: '5.0'
+description: 'Squad de especialistas por stack real da OmniForge. Cada agente domina
+  uma
+
   linguagem e o seu ecossistema, e apoia todo julgamento em diagnostico de
+
   language server antes de qualquer opiniao de modelo.
+
+  '
 author: omniforge
 license: SUL-1.0
 slashPrefix: opf
 tags:
-  - software_engineering
-  - code_review
-  - polyglot
-  - language_server
-
+- software_engineering
+- code_review
+- polyglot
+- language_server
 capabilities:
-  - id: engineering.code.language_review
-    description: |
-      Review de codigo por especialista da linguagem. Roda o diagnostico do
-      language server e o linter nativo antes de qualquer apontamento de modelo,
-      e mede raio de impacto de mudanca de assinatura pelos chamadores reais.
-    domains: [software_engineering, qa]
-    invoke:
-      type: workflow
-      ref: workflows/language-review.yaml
-    examples:
-      - "Revisa este PR de TypeScript no backend"
-      - "Code review do modulo Go de autenticacao"
-      - "Revisar migration Postgres antes do merge"
-      - "Revisar codigo Go quanto a concorrencia e vazamento de goroutine"
-      - "Revisar codigo Python de rota async e sessao de banco"
-      - "Revisar componente React quanto a efeito e acessibilidade"
-      - "Revisar script bash de infra antes de rodar em producao"
-      - "Auditar o diff com language server antes do merge"
-      - "Achar defeito neste arquivo Rust sem rodar o modelo antes do clippy"
-    not_for:
-      - "Deploy ou mudanca de infra (use o squad devops)"
-    outputs:
-      - name: review_report
-        type: markdown
-        description: Achados confirmados por ferramenta, hipoteses separadas
-    score_boost: 1.2
-    model_hint: sonnet
+- id: engineering.code.language_review
+  description: 'Review de codigo por especialista da linguagem. Roda o diagnostico
+    do
 
-  - id: engineering.code.language_implement
-    description: |
-      Implementacao por especialista da linguagem, com teste que falha primeiro,
-      gate deterministico da stack e suite inteira como guarda de regressao.
-    domains: [software_engineering]
-    invoke:
-      type: workflow
-      ref: workflows/language-implement.yaml
-    examples:
-      - "Implementa o endpoint de autenticacao em FastAPI"
-      - "Corrige o bug de concorrencia no servico Go"
-      - "Escreve a migration com indice concorrente"
-    not_for:
-      - "Deploy da mudanca (use o squad devops)"
-    outputs:
-      - name: change_report
-        type: markdown
-        description: Diff, saida do gate e confirmacao da suite
-    score_boost: 1.2
-    model_hint: sonnet
+    language server e o linter nativo antes de qualquer apontamento de modelo,
 
+    e mede raio de impacto de mudanca de assinatura pelos chamadores reais.
+
+    . Cobre a stack chatwoot, mega, omnitalk, omnichat, rails, ruby.'
+  domains:
+  - software_engineering
+  - qa
+  produces:
+  - review-report
+  keywords:
+  - revisar pr
+  - review pull request
+  - code review por linguagem
+  - language specific review
+  - achar bug no diff
+  - find bug in diff
+  - raio de impacto da mudanca
+  - raio de impacto da mudança
+  - diagnostico do language server
+  - diagnóstico do language server
+  - chatwoot
+  - mega
+  - omnitalk
+  - omnichat
+  - rails
+  - ruby
+  example_briefs:
+  - review this pull request with a specialist who knows the language
+  - quero saber se esse diff quebra alguem antes de eu aprovar
+  - revisa esse codigo go quanto a concorrencia e vazamento
+  invoke:
+    type: workflow
+    ref: workflows/language-review.yaml
+  examples:
+  - Revisa este PR de TypeScript no backend
+  - Code review do modulo Go de autenticacao
+  - Revisar migration Postgres antes do merge
+  - Revisar codigo Go quanto a concorrencia e vazamento de goroutine
+  - Revisar codigo Python de rota async e sessao de banco
+  - Revisar componente React quanto a efeito e acessibilidade
+  - Revisar script bash de infra antes de rodar em producao
+  - Auditar o diff com language server antes do merge
+  - Achar defeito neste arquivo Rust sem rodar o modelo antes do clippy
+  not_for:
+  - deploy
+  - publicar
+  - provisionar vm
+  outputs:
+  - name: review_report
+    type: markdown
+    format: markdown
+    description: Achados confirmados por ferramenta, hipoteses separadas
+  score_boost: 1.2
+  model_hint: sonnet
+- id: engineering.code.language_implement
+  description: 'Implementacao por especialista da linguagem, com teste que falha primeiro,
+
+    gate deterministico da stack e suite inteira como guarda de regressao.
+
+    . Cobre a stack chatwoot, mega, omnitalk, omnichat, rails, ruby.'
+  domains:
+  - software_engineering
+  produces:
+  - code-change
+  - change-report
+  keywords:
+  - implementar por especialista
+  - specialist implementation
+  - corrigir bug na linguagem
+  - fix bug in language
+  - escrever migration
+  - write migration
+  - implementar endpoint
+  - implement endpoint
+  - alterar assinatura publica
+  - alterar assinatura pública
+  - chatwoot
+  - mega
+  - omnitalk
+  - omnichat
+  - rails
+  - ruby
+  example_briefs:
+  - implement this change with someone who knows the language idioms
+  - corrige esse bug de concorrencia no servico go
+  - escreve a migration com indice concorrente sem travar a tabela
+  invoke:
+    type: workflow
+    ref: workflows/language-implement.yaml
+  examples:
+  - Implementa o endpoint de autenticacao em FastAPI
+  - Corrige o bug de concorrencia no servico Go
+  - Escreve a migration com indice concorrente
+  not_for:
+  - deploy da mudanca
+  - deploy the change
+  - provisionar vm
+  outputs:
+  - name: change_report
+    type: markdown
+    format: markdown
+    description: Diff, saida do gate e confirmacao da suite
+  score_boost: 1.2
+  model_hint: sonnet
 components:
   agents:
-    - agents/ts-node-backend-engineer.md
-    - agents/ts-react-frontend-engineer.md
-    - agents/python-fastapi-engineer.md
-    - agents/python-ai-engineer.md
-    - agents/php-laravel-engineer.md
-    - agents/go-services-engineer.md
-    - agents/rust-systems-engineer.md
-    - agents/ruby-rails-chatwoot-engineer.md
-    - agents/sql-postgres-engineer.md
-    - agents/bash-infra-engineer.md
+  - agents/ts-node-backend-engineer.md
+  - agents/ts-react-frontend-engineer.md
+  - agents/python-fastapi-engineer.md
+  - agents/python-ai-engineer.md
+  - agents/php-laravel-engineer.md
+  - agents/go-services-engineer.md
+  - agents/rust-systems-engineer.md
+  - agents/ruby-rails-chatwoot-engineer.md
+  - agents/sql-postgres-engineer.md
+  - agents/bash-infra-engineer.md
   tasks:
-    - tasks/review-code.md
-    - tasks/impact-analysis.md
-    - tasks/implement-change.md
+  - tasks/review-code.md
+  - tasks/impact-analysis.md
+  - tasks/implement-change.md
   workflows:
-    - workflows/language-review.yaml
-    - workflows/language-implement.yaml
-
+  - workflows/language-review.yaml
+  - workflows/language-implement.yaml
 runtime_requirements:
   minimum:
-    - { runtime: claude-code, version: ">=1.0.0" }
+  - runtime: claude-code
+    version: '>=1.0.0'
   compatible:
-    - { runtime: codex, version: ">=0.20.0" }
-
+  - runtime: codex
+    version: '>=0.20.0'
 features_required:
-  - tool_whitelist
-  - handoff_artifacts
-
+- tool_whitelist
+- handoff_artifacts
 language_routing:
   description: Extensao dominante do diff seleciona o agente e o language server
   map:
-    ".ts": { agent: ts-node-backend-engineer, lsp: typescript }
-    ".tsx": { agent: ts-react-frontend-engineer, lsp: typescript }
-    ".jsx": { agent: ts-react-frontend-engineer, lsp: typescript }
-    ".py": { agent: python-fastapi-engineer, lsp: python }
-    ".php": { agent: php-laravel-engineer, lsp: php }
-    ".go": { agent: go-services-engineer, lsp: go }
-    ".rs": { agent: rust-systems-engineer, lsp: rust }
-    ".rb": { agent: ruby-rails-chatwoot-engineer, lsp: ruby }
-    ".sql": { agent: sql-postgres-engineer, lsp: null }
-    ".sh": { agent: bash-infra-engineer, lsp: bash }
+    .ts:
+      agent: ts-node-backend-engineer
+      lsp: typescript
+    .tsx:
+      agent: ts-react-frontend-engineer
+      lsp: typescript
+    .jsx:
+      agent: ts-react-frontend-engineer
+      lsp: typescript
+    .py:
+      agent: python-fastapi-engineer
+      lsp: python
+    .php:
+      agent: php-laravel-engineer
+      lsp: php
+    .go:
+      agent: go-services-engineer
+      lsp: go
+    .rs:
+      agent: rust-systems-engineer
+      lsp: rust
+    .rb:
+      agent: ruby-rails-chatwoot-engineer
+      lsp: ruby
+    .sql:
+      agent: sql-postgres-engineer
+      lsp: null
+    .sh:
+      agent: bash-infra-engineer
+      lsp: bash
   ambiguous:
-    note: |
-      Arquivo .py com langchain, crewai ou SDK de LLM no import roteia para
+    note: 'Arquivo .py com langchain, crewai ou SDK de LLM no import roteia para
+
       python-ai-engineer em vez de python-fastapi-engineer.
 
+      '
 output:
   base_dir: default

@@ -12,6 +12,7 @@ archetype: Optimizer
 skills_invoke:
   - code-excellence
   - omniforge-perf-analyzer
+autobot: Blurr
 ---
 
 # Performance Hunter

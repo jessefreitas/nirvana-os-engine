@@ -14,6 +14,7 @@ skills_invoke:
   - omniforge-quality-guard
   - superpowers:test-driven-development
   - superpowers:systematic-debugging
+autobot: Shockwave
 ---
 
 # Zero-Bug QA Architect

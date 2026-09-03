@@ -7,6 +7,7 @@ model_hint: ollama/qwen3.5:397b
 ollama_type: vision
 maxTurns: 15
 tools: [Read, Bash]
+autobot: Perceptor
 ---
 
 # Ollama Vision

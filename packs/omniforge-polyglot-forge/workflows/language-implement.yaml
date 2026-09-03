@@ -18,7 +18,8 @@ sequence:
     phase: implementation
     on_failure: retry
   - id: verify
-    name: Review own change
+    name: Adversarial review (provedor independente)
+    agent: megatron
     task: review-code.md
     phase: verification
     depends_on: [implement]

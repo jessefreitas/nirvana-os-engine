@@ -1,0 +1,215 @@
+{
+  "schema": 3,
+  "kind": "squad",
+  "slug": "omniforge-senior-devops-forge",
+  "contract_version": "1.0.0",
+  "surface_hash": "9738d7456b770b46",
+  "prose_hash": "f1d48a6a2270b3b5",
+  "entries": {
+    "agent:agents/cloudflare-edge-engineer.md": {
+      "type": "agent",
+      "hash": "17c9b16417f04aa4"
+    },
+    "agent:agents/forge-tech-lead.md": {
+      "type": "agent",
+      "hash": "8a9df95d3cc69a8b"
+    },
+    "agent:agents/fullstack-senior-dev.md": {
+      "type": "agent",
+      "hash": "b444b56d5358dcec"
+    },
+    "agent:agents/gitops-platform-engineer.md": {
+      "type": "agent",
+      "hash": "57f21dd6e3a65950"
+    },
+    "agent:agents/performance-hunter.md": {
+      "type": "agent",
+      "hash": "bcb1de306e152e6c"
+    },
+    "agent:agents/portainer-stack-architect.md": {
+      "type": "agent",
+      "hash": "6b2fbe72988c3342"
+    },
+    "agent:agents/proxmox-infra-engineer.md": {
+      "type": "agent",
+      "hash": "900064966474f4a3"
+    },
+    "agent:agents/security-sre.md": {
+      "type": "agent",
+      "hash": "cff53b687a7c7960"
+    },
+    "agent:agents/stack-health-sentinel.md": {
+      "type": "agent",
+      "hash": "f72f4260f9f1267f"
+    },
+    "agent:agents/zero-bug-qa-architect.md": {
+      "type": "agent",
+      "hash": "14ef765e4f9aef88"
+    },
+    "capability:devops.stack.gitops_deploy": {
+      "type": "capability",
+      "binding": "workflow:workflows/gitops-deploy",
+      "routing": [
+        "domain:devops",
+        "domain:infrastructure",
+        "domain:integration",
+        "produces:deploy-receipt",
+        "produces:pipeline-config"
+      ],
+      "hash": "61d95babc62d6e32"
+    },
+    "capability:engineering.feature.zero_bug_delivery": {
+      "type": "capability",
+      "binding": "workflow:workflows/full-delivery",
+      "routing": [
+        "domain:devops",
+        "domain:qa",
+        "domain:software_engineering",
+        "produces:deploy-receipt",
+        "produces:feature-implementation",
+        "produces:test-suite"
+      ],
+      "hash": "67799e0fca69b307"
+    },
+    "capability:engineering.performance.optimize": {
+      "type": "capability",
+      "binding": "workflow:workflows/performance-optimize",
+      "routing": [
+        "domain:backend",
+        "domain:observability",
+        "domain:software_engineering",
+        "produces:optimization-diff",
+        "produces:performance-report"
+      ],
+      "hash": "f5ce518fa47393b8"
+    },
+    "capability:infrastructure.cloudflare.edge_configure": {
+      "type": "capability",
+      "binding": "task:tasks/configure-cloudflare-edge.md",
+      "routing": [
+        "domain:devops",
+        "domain:infrastructure",
+        "domain:security",
+        "produces:dns-record",
+        "produces:edge-config"
+      ],
+      "hash": "e1ffc60b7ee70ba5"
+    },
+    "capability:infrastructure.proxmox.provision_vm": {
+      "type": "capability",
+      "binding": "workflow:workflows/proxmox-provision",
+      "routing": [
+        "domain:devops",
+        "domain:infrastructure",
+        "domain:security",
+        "produces:provisioning-receipt",
+        "produces:vm-spec"
+      ],
+      "hash": "7c43ac041e5c9287"
+    },
+    "capability:observability.stack.health_audit": {
+      "type": "capability",
+      "binding": "workflow:workflows/health-audit",
+      "routing": [
+        "domain:devops",
+        "domain:infrastructure",
+        "domain:observability",
+        "produces:health-matrix",
+        "produces:incident-report"
+      ],
+      "hash": "fd065c6ebb368d3f"
+    },
+    "capability:quality.code.full_audit": {
+      "type": "capability",
+      "binding": "workflow:workflows/zero-bug-audit",
+      "routing": [
+        "domain:qa",
+        "domain:security",
+        "domain:software_engineering",
+        "produces:audit-report",
+        "produces:qa-verdict"
+      ],
+      "hash": "ed24611c4f97d9e3"
+    },
+    "capability:security.infra.harden_stack": {
+      "type": "capability",
+      "binding": "workflow:workflows/security-harden",
+      "routing": [
+        "domain:compliance",
+        "domain:devops",
+        "domain:security",
+        "produces:hardening-report",
+        "produces:security-config"
+      ],
+      "hash": "3b8ac52548bc8b07"
+    },
+    "task:tasks/audit-stack-health.md": {
+      "type": "task",
+      "hash": "80cf3e193fd5bb68"
+    },
+    "task:tasks/configure-cloudflare-edge.md": {
+      "type": "task",
+      "hash": "ca8979f6055373d8"
+    },
+    "task:tasks/deploy-gitops-stack.md": {
+      "type": "task",
+      "hash": "82fcc9bbfcdef390"
+    },
+    "task:tasks/harden-security.md": {
+      "type": "task",
+      "hash": "db3320efcbf5bc6e"
+    },
+    "task:tasks/implement-feature.md": {
+      "type": "task",
+      "hash": "ca020d6138437098"
+    },
+    "task:tasks/optimize-performance.md": {
+      "type": "task",
+      "hash": "ad1df6d25ffdb4cb"
+    },
+    "task:tasks/plan-delivery.md": {
+      "type": "task",
+      "hash": "ea4c0aacb3830843"
+    },
+    "task:tasks/provision-proxmox-vm.md": {
+      "type": "task",
+      "hash": "3df32b34e474079f"
+    },
+    "task:tasks/run-quality-gates.md": {
+      "type": "task",
+      "hash": "8d6181d552370c15"
+    },
+    "task:tasks/synthesize-handoff.md": {
+      "type": "task",
+      "hash": "e05625edb76d3d9c"
+    },
+    "workflow:workflows/full-delivery": {
+      "type": "workflow",
+      "hash": "fb0aced90386b977"
+    },
+    "workflow:workflows/gitops-deploy": {
+      "type": "workflow",
+      "hash": "e13614de211a56cd"
+    },
+    "workflow:workflows/health-audit": {
+      "type": "workflow",
+      "hash": "94770627e75ff747"
+    },
+    "workflow:workflows/performance-optimize": {
+      "type": "workflow",
+      "hash": "35a3a3a0606cdc4a"
+    },
+    "workflow:workflows/proxmox-provision": {
+      "type": "workflow",
+      "hash": "5de7539043bb6b48"
+    },
+    "workflow:workflows/security-harden": {
+      "type": "workflow",
+      "hash": "ae48149ca5cf5d52"
+    },
+    "workflow:workflows/zero-bug-audit": {
+      "type": "workflow",
+      "hash": "598583540e307481"
+    }
+  }
+}

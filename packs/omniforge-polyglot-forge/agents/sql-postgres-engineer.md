@@ -8,6 +8,7 @@ ollama_type: code
 maxTurns: 40
 tools: [Read, Write, Edit, Glob, Grep, Bash]
 archetype: Specialist
+autobot: Hoist
 ---
 
 # SQL Postgres Engineer
